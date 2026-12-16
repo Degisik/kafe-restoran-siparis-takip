@@ -533,14 +533,22 @@ def products():
 
 # ---------------------------------------------------------------- reports
 
+REPORT_TITLES = [
+    ("Kategorilere göre satış ve ciro", "Sales and revenue by category"),
+    ("Kuryelerin teslimat performansı", "Courier delivery performance"),
+    ("En çok harcama yapan müşteriler", "Top spending customers"),
+    ("Birden fazla rezervasyon yapan müşteriler", "Customers with more than one reservation"),
+    ("Sık sipariş edilen ürünler ve fiyat aralıkları", "Frequently ordered products and price ranges"),
+]
+
+
 def load_reports():
+    """The five queries of 04_sorgular.sql, one per GO batch (works with or without comments)."""
     text = (SQL_DIR / "04_sorgular.sql").read_text(encoding="utf-8")
-    reports = []
-    for block in re.split(r"^GO\s*$", text, flags=re.M):
-        match = re.search(r"^--\s*Sorgu\s*(\d+):\s*(.+)$", block, flags=re.M)
-        if match:
-            reports.append({"no": int(match.group(1)), "title": match.group(2).strip(), "sql": block.strip()})
-    return reports
+    blocks = [b.strip() for b in re.split(r"^GO\s*$", text, flags=re.M)]
+    blocks = [b for b in blocks if re.search(r"^\s*SELECT\b", b, flags=re.M | re.I)]
+    return [{"no": i, "title": tr_en(*REPORT_TITLES[i - 1]) if i <= len(REPORT_TITLES) else f"Sorgu {i}",
+             "sql": block} for i, block in enumerate(blocks, start=1)]
 
 
 @app.get("/raporlar")
