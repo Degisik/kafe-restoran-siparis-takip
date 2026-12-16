@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="post" class="card narrow">
+  <img class="logo" src="{{ url_for('static', filename='img/marmara-amblem.jpg') }}" alt="">
+  <p class="muted">MarunSoft · {{ t('brand_tag') }}</p>
+  <label>{{ t('password') }}<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+  <button class="primary">{{ t('sign_in') }}</button>
+  <p class="muted"><a href="?lang={{ 'en' if g.lang == 'tr' else 'tr' }}">{{ 'English' if g.lang == 'tr' else 'Türkçe' }}</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% from '_status.html' import badge with context %}
+{% block content %}
+<section class="grid">
+  <div class="card">
+    <dl class="facts">
+      <dt>{{ t('type') }}</dt><dd>{{ st(o.SiparisTipi) }}</dd>
+      <dt>{{ t('time') }}</dt><dd>{{ when(o.SiparisZamani) }}</dd>
+      {% if o.MasaNo %}<dt>{{ t('table') }}</dt><dd>{{ o.MasaNo }}</dd>{% endif %}
+      <dt>{{ t('customer') }}</dt><dd>{{ o.Musteri or t('walk_in') }}{% if o.Telefon %} · {{ o.Telefon }}{% endif %}</dd>
+      <dt>{{ t('status') }}</dt><dd>{{ badge(o.Durum) }}</dd>
+      {% if o.SiparisNotu %}<dt>{{ t('note') }}</dt><dd>{{ o.SiparisNotu }}</dd>{% endif %}
+    </dl>
+    <form method="post" action="{{ url_for('order_status', order_id=o.SiparisID) }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="durum">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == o.Durum }}>{{ st(s) }}</option>{% endfor %}</select>
+      <button>{{ t('change_status') }}</button>
+    </form>
+  </div>
+  {% if delivery %}
+  <div class="card">
+    <h2>{{ t('delivery') }}</h2>
+    <dl class="facts">
+      <dt>{{ t('status') }}</dt><dd>{{ badge(delivery.Durum) }}</dd>
+      <dt>{{ t('courier') }}</dt><dd>{{ delivery.Kurye }} · {{ delivery.KuryeTelefon }}</dd>
+      <dt>{{ t('address') }}</dt><dd>{{ delivery.AdresBasligi }}: {{ delivery.AcikAdres }} ({{ delivery.IlceAdi }})</dd>
+      <dt>{{ t('dispatched') }}</dt><dd>{{ when(delivery.CikisZamani) }}</dd>
+      <dt>{{ t('delivered') }}</dt><dd>{{ when(delivery.TeslimZamani) }}</dd>
+      <dt>{{ t('fee') }}</dt><dd>{{ money(delivery.TeslimatUcreti) }}</dd>
+    </dl>
+    {% if delivery.Durum in ('Hazırlanıyor', 'Yolda') %}
+    <form method="post" action="{{ url_for('delivery_advance', order_id=o.SiparisID) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ request.path }}">
+      <button class="primary">{{ t('advance_out') if delivery.Durum == 'Hazırlanıyor' else t('advance_done') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+<div class="card">
+  <h2>{{ t('items') }}</h2>
+  <table><thead><tr><th>{{ t('product') }}</th><th>{{ t('category') }}</th><th class="num">{{ t('qty') }}</th><th class="num">{{ t('unit_price') }}</th><th class="num">{{ t('amount') }}</th><th></th></tr></thead>
+  <tbody>{% for i in items %}<tr><td>{{ i.UrunAdi }}</td><td>{{ i.KategoriAdi }}</td><td class="num">{{ i.Adet }}</td><td class="num">{{ money(i.BirimFiyat) }}</td><td class="num">{{ money(i.Tutar) }}</td>
+  <td>{% if o.Durum in ('Alındı', 'Hazırlanıyor') and items|length > 1 %}<form method="post" action="{{ url_for('order_remove_item', order_id=o.SiparisID, product_id=i.UrunID) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">{{ t('remove') }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="4">{{ t('total') }}{% if delivery %} ({{ t('fee')|lower }}){% endif %}</td><td class="num"><b>{{ money(total) }}</b></td><td></td></tr></tfoot></table>
+</div>
+<p><a href="{{ url_for('orders') }}">← {{ t('back') }}</a></p>
+{% endblock %}

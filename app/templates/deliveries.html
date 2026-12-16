@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from '_status.html' import badge with context %}
+{% block content %}
+<div class="card">
+{% if rows %}
+<table><thead><tr><th>#</th><th>{{ t('time') }}</th><th>{{ t('customer') }}</th><th>{{ t('address') }}</th><th>{{ t('courier') }}</th><th>{{ t('status') }}</th><th>{{ t('dispatched') }}</th><th>{{ t('delivered') }}</th><th class="num">{{ t('minutes') }}</th><th class="num">{{ t('fee') }}</th><th></th></tr></thead>
+<tbody>{% for d in rows %}<tr>
+<td><a href="{{ url_for('order_detail', order_id=d.SiparisID) }}">#{{ d.SiparisID }}</a></td><td>{{ when(d.SiparisZamani) }}</td><td>{{ d.Musteri }}</td><td>{{ d.AdresBasligi }} · {{ d.IlceAdi }}</td><td>{{ d.Kurye }}</td><td>{{ badge(d.Durum) }}</td>
+<td>{{ when(d.CikisZamani, '%H:%M') }}</td><td>{{ when(d.TeslimZamani, '%H:%M') }}</td><td class="num">{{ d.SureDk if d.SureDk is not none else '—' }}</td><td class="num">{{ money(d.TeslimatUcreti) }}</td>
+<td>{% if d.Durum in next_status %}<form method="post" action="{{ url_for('delivery_advance', order_id=d.SiparisID) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="small">{{ t('advance_out') if d.Durum == 'Hazırlanıyor' else t('advance_done') }}</button></form>{% endif %}</td>
+</tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{{ t('empty') }}</p>{% endif %}
+</div>
+{% endblock %}

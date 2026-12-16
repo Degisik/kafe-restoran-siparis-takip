@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{ g.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · MarunSoft</title>
+<link rel="icon" href="{{ url_for('static', filename='img/marmara-amblem.jpg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('admin') %}
+<header class="top">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='img/marmara-amblem.jpg') }}" alt="">
+    <span><b>MarunSoft</b><small>{{ business }}</small></span>
+  </a>
+  <nav>
+    {% for ep, key in [('dashboard','nav_overview'),('orders','nav_orders'),('new_order','nav_new'),('deliveries','nav_deliveries'),('reservations','nav_reservations'),('products','nav_menu'),('reports','nav_reports')] %}
+    <a href="{{ url_for(ep) }}" {% if request.endpoint == ep or (ep == 'orders' and request.endpoint == 'order_detail') %}aria-current="page"{% endif %}>{{ t(key) }}</a>
+    {% endfor %}
+  </nav>
+  <div class="tools">
+    <a href="?lang={{ 'en' if g.lang == 'tr' else 'tr' }}">{{ 'EN' if g.lang == 'tr' else 'TR' }}</a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ t('logout') }}</button></form>
+  </div>
+</header>
+{% endif %}
+<main>
+  <h1>{{ title }}</h1>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <p class="msg {{ 'err' if cat == 'error' else 'ok' }}">{{ msg }}</p>
+  {% endfor %}
+  {% if error %}<p class="msg err">{{ error }}</p>{% endif %}
+  {% block content %}{% endblock %}
+  {% if session.get('admin') %}
+  <details class="sql"><summary>{{ t('sql_box') }}</summary>
+    {% for s in g.statements %}<pre>{{ s }}</pre>{% else %}<p>{{ t('no_sql') }}</p>{% endfor %}
+  </details>
+  {% endif %}
+</main>
+<footer>MarunSoft · Marmara Üniversitesi Teknoloji Fakültesi · BLM3001</footer>
+</body>
+</html>

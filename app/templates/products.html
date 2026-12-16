@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+<table><thead><tr><th>{{ t('product') }}</th><th>{{ t('category') }}</th><th class="num">{{ t('count') }}</th><th class="num">{{ t('sold') }}</th><th>{{ t('list_price') }} · {{ t('on_sale') }}</th></tr></thead>
+<tbody>{% for p in rows %}<tr class="{{ '' if p.AktifMi else 'off' }}"><td>{{ p.UrunAdi }}</td><td>{{ p.KategoriAdi }}</td><td class="num">{{ p.SiparisSayisi }}</td><td class="num">{{ p.SatilanAdet }}</td>
+<td><form method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="urun" value="{{ p.UrunID }}">
+<input class="price" type="number" name="fiyat" min="0" max="10000" step="0.01" value="{{ '%.2f' % p.ListeFiyati }}"> ₺
+<label class="check"><input type="checkbox" name="aktif" {{ 'checked' if p.AktifMi }}> {{ t('on_sale') }}</label>
+<button class="small">{{ t('update') }}</button></form></td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

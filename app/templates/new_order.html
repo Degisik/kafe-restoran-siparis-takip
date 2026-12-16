@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<form method="post" class="order-form">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<section class="grid">
+  <div class="card">
+    <h2>{{ t('order_kind') }}</h2>
+    <div class="tabs">
+      <label><input type="radio" name="tip" value="MASA" {{ 'checked' if form.get('tip', 'MASA') == 'MASA' }}> {{ t('table_order') }}</label>
+      <label><input type="radio" name="tip" value="PAKET" {{ 'checked' if form.get('tip') == 'PAKET' }}> {{ t('delivery_order') }}</label>
+    </div>
+    <fieldset class="for-masa">
+      <label>{{ t('table') }}<select name="masa"><option value="">{{ t('choose') }}</option>
+        {% for m in tables %}<option value="{{ m.MasaID }}" {{ 'selected' if form.get('masa') == m.MasaID|string }}>{{ t('table') }} {{ m.MasaNo }} · {{ st(m.Bolum) }} · {{ m.Kapasite }} {{ t('people')|lower }}</option>{% endfor %}</select></label>
+      <label>{{ t('customer') }}<select name="musteri"><option value="">{{ t('walk_in') }}</option>
+        {% for c in customers %}<option value="{{ c.MusteriID }}" {{ 'selected' if form.get('musteri') == c.MusteriID|string }}>{{ c.AdSoyad }} · {{ c.Telefon }}</option>{% endfor %}</select></label>
+    </fieldset>
+    <fieldset class="for-paket">
+      <label>{{ t('customer') }} / {{ t('address') }}<select name="adres"><option value="">{{ t('choose') }}</option>
+        {% for a in addresses %}<option value="{{ a.AdresID }}" {{ 'selected' if form.get('adres') == a.AdresID|string }}>{{ a.Musteri }} · {{ a.AdresBasligi }} · {{ a.IlceAdi }}</option>{% endfor %}</select></label>
+      <label>{{ t('courier') }}<select name="kurye"><option value="">{{ t('choose') }}</option>
+        {% for k in couriers %}<option value="{{ k.KuryeID }}" {{ 'selected' if form.get('kurye') == k.KuryeID|string }}>{{ k.Kurye }} · {{ k.IlceAdi }} · {{ k.AracTipi }}</option>{% endfor %}</select></label>
+      <label>{{ t('fee') }} (₺)<input type="number" name="ucret" min="0" max="500" step="0.01" value="{{ form.get('ucret', '30.00') }}"></label>
+    </fieldset>
+    <label>{{ t('note') }}<input name="not" maxlength="200" value="{{ form.get('not', '') }}"></label>
+  </div>
+  <div class="card">
+    <h2>{{ t('items') }}</h2>
+    <p class="muted">{{ t('price_note') }}</p>
+    <table><thead><tr><th>{{ t('product') }}</th><th>{{ t('category') }}</th><th class="num">{{ t('list_price') }}</th><th class="num">{{ t('qty') }}</th></tr></thead>
+    <tbody>{% for p in products %}<tr><td>{{ p.UrunAdi }}</td><td>{{ p.KategoriAdi }}</td><td class="num">{{ money(p.ListeFiyati) }}</td>
+    <td class="num"><input class="qty" type="number" name="adet_{{ p.UrunID }}" min="0" max="50" value="{{ form.get('adet_%d' % p.UrunID, '') }}" placeholder="0"></td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>
+<button class="primary big">{{ t('create_order') }}</button>
+</form>
+{% endblock %}

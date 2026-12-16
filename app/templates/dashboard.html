@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% from '_status.html' import badge with context %}
+{% block content %}
+<section class="grid">
+  <div class="card">
+    <div class="row-between">
+      <h2>{{ t('daily_revenue') }}</h2>
+      <form class="inline"><input type="date" name="tarih" value="{{ day.isoformat() }}"><button>{{ t('show') }}</button></form>
+    </div>
+    {% if revenue %}
+    <table><thead><tr><th>{{ t('type') }}</th><th class="num">{{ t('count') }}</th><th class="num">{{ t('product_rev') }}</th><th class="num">{{ t('delivery_rev') }}</th><th class="num">{{ t('total') }}</th></tr></thead>
+    <tbody>{% for r in revenue %}<tr><td>{{ st(r.SiparisTipi) }}</td><td class="num">{{ r.SiparisSayisi }}</td><td class="num">{{ money(r.UrunCirosu) }}</td><td class="num">{{ money(r.TeslimatGeliri) }}</td><td class="num">{{ money(r.ToplamCiro) }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><td colspan="4">{{ t('total') }}</td><td class="num"><b>{{ money(total) }}</b></td></tr></tfoot></table>
+    {% else %}<p class="muted">{{ t('no_sales') }}</p>{% endif %}
+  </div>
+  <div class="card stats">
+    <a href="{{ url_for('deliveries') }}"><b>{{ deliveries.get('Hazırlanıyor', 0) }}</b><span>{{ t('waiting') }}</span></a>
+    <a href="{{ url_for('deliveries') }}"><b>{{ deliveries.get('Yolda', 0) }}</b><span>{{ t('on_the_way') }}</span></a>
+    <a href="{{ url_for('orders') }}"><b>{{ open_orders|length }}</b><span>{{ t('open_orders') }}</span></a>
+  </div>
+</section>
+<section class="grid">
+  <div class="card">
+    <h2>{{ t('open_orders') }}</h2>
+    {% if open_orders %}
+    <table><thead><tr><th>#</th><th>{{ t('type') }}</th><th>{{ t('time') }}</th><th>{{ t('table') }} / {{ t('customer') }}</th><th>{{ t('status') }}</th><th class="num">{{ t('total') }}</th></tr></thead>
+    <tbody>{% for o in open_orders %}<tr><td><a href="{{ url_for('order_detail', order_id=o.SiparisID) }}">#{{ o.SiparisID }}</a></td><td>{{ st(o.SiparisTipi) }}</td><td>{{ when(o.SiparisZamani) }}</td><td>{% if o.MasaNo %}{{ t('table') }} {{ o.MasaNo }}{% endif %} {{ o.Musteri or '' }}</td><td>{{ badge(o.Durum) }}</td><td class="num">{{ money(o.GenelToplam) }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">{{ t('none_open') }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>{{ t('upcoming') }}</h2>
+    {% if upcoming %}<ul class="list">{% for r in upcoming %}<li><b>{{ when(r.RezervasyonTarihi, '%d.%m') }} {{ r.BaslangicSaati.strftime('%H:%M') }}</b> · {{ t('table') }} {{ r.MasaNo }} · {{ r.KisiSayisi }} {{ t('people')|lower }} · {{ r.Musteri }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">{{ t('none_upcoming') }}</p>{% endif %}
+  </div>
+</section>
+{% endblock %}

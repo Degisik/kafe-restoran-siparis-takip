@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<form class="card inline filters">
+  <select name="sorgu">{% for r in reports %}<option value="{{ r.no }}" {{ 'selected' if r.no == chosen.no }}>{{ r.no }}. {{ r.title }}</option>{% endfor %}</select>
+  <button class="primary">{{ t('run_query') }}</button>
+</form>
+<div class="card">
+  <h2>{{ chosen.no }}. {{ chosen.title }}</h2>
+  <p class="muted">{{ rows|length }} {{ t('rows') }}</p>
+  {% if rows %}
+  <table><thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr>{% for c in columns %}<td>{{ r[c] if r[c] is not none else 'NULL' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">{{ t('empty') }}</p>{% endif %}
+</div>
+{% endblock %}

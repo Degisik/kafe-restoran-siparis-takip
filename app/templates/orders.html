@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from '_status.html' import badge with context %}
+{% block content %}
+<form class="card inline filters">
+  <label>{{ t('type') }}<select name="tip"><option value="">{{ t('all') }}</option>
+    <option value="MASA" {{ 'selected' if kind == 'MASA' }}>{{ t('table_order') }}</option>
+    <option value="PAKET" {{ 'selected' if kind == 'PAKET' }}>{{ t('delivery_order') }}</option></select></label>
+  <label>{{ t('status') }}<select name="durum"><option value="">{{ t('all') }}</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ st(s) }}</option>{% endfor %}</select></label>
+  <button>{{ t('filter') }}</button>
+  <a class="button primary" href="{{ url_for('new_order') }}">+ {{ t('nav_new') }}</a>
+</form>
+<div class="card">
+{% if rows %}
+<table><thead><tr><th>#</th><th>{{ t('type') }}</th><th>{{ t('time') }}</th><th>{{ t('table') }}</th><th>{{ t('customer') }}</th><th>{{ t('status') }}</th><th class="num">{{ t('product_rev') }}</th><th class="num">{{ t('fee') }}</th><th class="num">{{ t('total') }}</th></tr></thead>
+<tbody>{% for o in rows %}<tr><td><a href="{{ url_for('order_detail', order_id=o.SiparisID) }}">#{{ o.SiparisID }}</a></td><td>{{ st(o.SiparisTipi) }}</td><td>{{ when(o.SiparisZamani) }}</td><td>{{ o.MasaNo or '—' }}</td><td>{{ o.Musteri or '—' }}</td><td>{{ badge(o.Durum) }}</td><td class="num">{{ money(o.UrunToplami) }}</td><td class="num">{{ money(o.TeslimatUcreti) }}</td><td class="num"><b>{{ money(o.GenelToplam) }}</b></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">{{ t('empty') }}</p>{% endif %}
+</div>
+{% endblock %}
